@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="author" content="Pavitra Kanetkar">
+  <meta name="description" content="eBPF Bench: a reproducible benchmark for eBPF data-transfer mechanisms, tracing overhead, and tail-latency jitter under controlled system loads.">
+  <meta name="keywords" content="eBPF, Linux, observability, Ring Buffer, Perf Event Array, XDP, TC, fentry, benchmarking, tail latency, pavitra kanetkar">
+  <meta name="theme-color" content="#0b1020">
+<!-- Identity / Profile Metadata -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "ProfilePage",
+      "name": "Pavitra Kanetkar",
+      "url": "https://elex07.github.io/",
+      "image": "https://cdn.theorg.com/10dad596-e624-47b1-9829-decd0f4a8971_thumb.jpg",
+      "mainEntity": {
+        "@type": "Person",
+        "name": "Pavitra Kanetkar",
+        "url": "https://elex07.github.io/",
+        "gender": "Male",
+        "pronouns": "he/him",
+        "description": "Pavitra Kanetkar is a DevOps and infrastructure professional focused on Linux, cloud, automation and CI/CD.",
+
+        "sameAs": [
+          "https://github.com/elex07",
+		  "https://github.com/pavitrakanetkar",
+          "https://community.atlassian.com/user/profile/81f62570-241e-430c-b929-e6bdbad0b46a",
+          "https://orcid.org/0009-0009-3901-2213",
+          "https://osf.io/user/e9c8s",
+          "https://sciprofiles.com/profile/pavitra-kanetkar"
+        ],
+
+        "knowsAbout": [
+          "Linux",
+          "DevOps",
+          "Cloud Computing",
+          "Cloud Infrastructure",
+          "CI/CD",
+          "Automation",
+          "Infrastructure as Code",
+          "AWS"
+        ]
+      }
+    }
+    </script>
+  <title>eBPF Bench | Pavitra Kanetkar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="#top" aria-label="eBPF Bench home">eBPF<span>.</span></a>
+      <button class="menu-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a>
+        <a href="#experiments">Experiments</a>
+        <a href="#workflow">Workflow</a>
+        <a href="#structure">Structure</a>
+        <a href="#progress">Progress</a>
+        <a href="#quick-start">Quick start</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero section-shell">
+      <div class="eyebrow"><span class="status-dot"></span> LINUX · eBPF · PERFORMANCE</div>
+      <h1>eBPF <span>Bench</span></h1>
+      <p class="hero-lead">Measuring tracing overhead and tail-latency jitter under controlled system loads.</p>
+      <p class="hero-copy">A reproducible benchmarking harness for comparing eBPF data-transfer mechanisms and attachment points, with an emphasis on noise control, producer-side overhead, and reliable measurements.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="#quick-start">Explore the benchmark <span aria-hidden="true">↓</span></a>
+        <a class="button button-quiet" href="https://github.com/pavitrakanetkar/ebpf-bench" target="_blank" rel="noopener noreferrer">View repository ↗</a>
+      </div>
+      <div class="hero-meta">
+        <div><strong>01</strong><span>Noise baseline</span></div>
+        <div><strong>02</strong><span>Data transfer</span></div>
+        <div><strong>03</strong><span>Hook overhead</span></div>
+        <div><strong>04</strong><span>Reproducibility</span></div>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="overview">
+      <div class="section-heading">
+        <p class="eyebrow">01 / PROJECT OVERVIEW</p>
+        <h2>What is being measured?</h2>
+      </div>
+      <p class="section-intro">The project examines two practical questions under controlled conditions. The goal is to compare mechanisms using measurements that account for system noise, event loss, CPU cost, and latency—not just throughput.</p>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="card-index">A</div>
+          <h3>Ring Buffer vs. Perf Event Array</h3>
+          <p>Compare producer-side cost, event drops, ordering, and consumer CPU overhead across event sizes and burst rates.</p>
+          <div class="tag-row"><span>Ring Buffer</span><span>Perf Event Array</span></div>
+        </article>
+        <article class="feature-card">
+          <div class="card-index">B</div>
+          <h3>XDP vs. TC vs. fentry</h3>
+          <p>Compare attachment-point overhead on the ingress path under high packet rates, including p99/p99.9 latency and hardware cache misses.</p>
+          <div class="tag-row"><span>XDP</span><span>TC</span><span>fentry / kprobe</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="experiments">
+      <div class="section-heading">
+        <p class="eyebrow">02 / EXPERIMENT DESIGN</p>
+        <h2>Two experiment sets</h2>
+      </div>
+      <div class="experiment-list">
+        <article class="experiment-row">
+          <div class="experiment-number">SET A</div>
+          <div class="experiment-content">
+            <h3>Data transfer mechanisms</h3>
+            <p>Benchmark <code>BPF_MAP_TYPE_RINGBUF</code> against <code>BPF_MAP_TYPE_PERF_EVENT_ARRAY</code>.</p>
+            <ul><li>Vary event sizes, for example 64B and 512B</li><li>Vary event burst rates</li><li>Measure event drops and consumer CPU overhead</li><li>Examine event ordering and producer-side cost</li></ul>
+          </div>
+          <div class="experiment-side"><span class="pill">Current focus</span><span>Experiment A</span></div>
+        </article>
+        <article class="experiment-row">
+          <div class="experiment-number">SET B</div>
+          <div class="experiment-content">
+            <h3>Tracing attachment points</h3>
+            <p>Benchmark XDP, TC, and fentry/kprobe under high packet-per-second workloads.</p>
+            <ul><li>Measure p99 and p99.9 latency</li><li>Inspect hardware cache misses with <code>perf stat</code></li><li>Compare overhead on the ingress path</li></ul>
+          </div>
+          <div class="experiment-side"><span class="pill pill-muted">Planned set</span><span>Experiment B</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="workflow">
+      <div class="section-heading">
+        <p class="eyebrow">03 / DEVELOPMENT WORKFLOW</p>
+        <h2>From baseline to paper</h2>
+      </div>
+      <div class="timeline">
+        <article class="timeline-item"><div class="timeline-step">01—02</div><div><h3>Harness & noise baseline</h3><p>Lock down OS/CPU isolation and verify zero-load baseline variance. Confirm p99.9 jitter is stable before attaching eBPF programs.</p></div><span class="timeline-state">Foundation</span></article>
+        <article class="timeline-item"><div class="timeline-step">03—04</div><div><h3>Experiment Set A</h3><p>Compare Ring Buffer and Perf Event Array across event sizes and burst rates, recording drops and consumer CPU overhead.</p></div><span class="timeline-state">Data path</span></article>
+        <article class="timeline-item"><div class="timeline-step">05—06</div><div><h3>Experiment Set B</h3><p>Compare XDP, TC, and fentry/kprobe under high PPS, measuring tail latency and cache misses.</p></div><span class="timeline-state">Hook path</span></article>
+        <article class="timeline-item"><div class="timeline-step">07—08</div><div><h3>Paper & artifact</h3><p>Package a one-command runner and prepare a 4–6 page short paper using the IMRaD structure.</p></div><span class="timeline-state">Publication</span></article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="structure">
+      <div class="section-heading">
+        <p class="eyebrow">04 / REPOSITORY</p>
+        <h2>Project structure</h2>
+      </div>
+      <p class="section-intro">The repository separates shared noise-control scripts, experiment implementations, documentation, and generated results.</p>
+      <div class="code-panel">
+        <div class="code-panel-head"><span>ebpf-bench/</span><span class="window-dots"><i></i><i></i><i></i></span></div>
+        <pre><code>ebpf-bench/
+├── README.md
+├── LICENSE
+├── docs/
+│   ├── development.md
+│   ├── experiment-set-a.md
+│   ├── experiment-set-b.md
+│   ├── noise-control.md
+│   ├── overview.md
+│   ├── paper-outline-imrad.md
+│   └── results-interpretation.md
+├── scripts/
+│   ├── 01-isolate.sh
+│   ├── 02-baseline-jitter.sh
+│   ├── jitter_measure.c
+│   └── jitter_measure
+├── baseline/
+├── experiments/
+│   ├── set-a-ringbuf-vs-perf/
+│   │   ├── bpf/
+│   │   ├── user/
+│   │   ├── workload/
+│   │   ├── scripts/
+│   │   └── results/
+│   └── set-b-xdp-tc-fentry/
+│       ├── bpf/
+│       ├── user/
+│       ├── workload/
+│       ├── scripts/
+│       └── results/
+└── results/</code></pre>
+      </div>
+      <div class="doc-links">
+        <a href="https://github.com/pavitrakanetkar/ebpf-bench/tree/main/docs" target="_blank" rel="noopener noreferrer">Browse methodology docs ↗</a>
+        <a href="https://github.com/pavitrakanetkar/ebpf-bench" target="_blank" rel="noopener noreferrer">Browse source tree ↗</a>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="progress">
+      <div class="section-heading">
+        <p class="eyebrow">05 / IMPLEMENTATION NOTES</p>
+        <h2>Progress & refinements</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Area</th><th>Change</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Avoid loop overhead</td><td>Implemented <code>jitter_measure.c</code> using <code>clock_gettime(CLOCK_MONOTONIC_RAW)</code>; the baseline script acts as a wrapper.</td><td><span class="status status-done">Done</span></td></tr>
+            <tr><td>CPU frequency paths</td><td><code>01-isolate.sh</code> detects the scaling driver and selects the appropriate Intel or AMD/generic sysfs path.</td><td><span class="status status-done">Done</span></td></tr>
+            <tr><td>IRQ affinity & RT priority</td><td>Added guidance for IRQ affinity and the recommended <code>chrt</code>/<code>taskset</code> invocation.</td><td><span class="status status-done">Done</span></td></tr>
+            <tr><td>Machine-state capture</td><td>Baseline output records kernel, command line, governor, turbo/boost, SMT, CPU model, and other system details.</td><td><span class="status status-done">Done</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="quick-start">
+      <div class="section-heading">
+        <p class="eyebrow">06 / RUN THE BENCHMARK</p>
+        <h2>Quick start</h2>
+      </div>
+      <p class="section-intro">Run the complete sequence—baseline, Experiment Set A, and Experiment Set B—from the repository root.</p>
+      <div class="command-card">
+        <div class="command-title"><span>Full benchmark suite</span><button class="copy-button" type="button" data-copy="cd ebpf-bench&#10;sudo ./scripts/run_all.sh">Copy command</button></div>
+        <pre><code>cd ebpf-bench
+sudo ./scripts/run_all.sh</code></pre>
+      </div>
+      <div class="two-column">
+        <article class="sub-card">
+          <h3>Dependencies</h3>
+          <p>Install the required build and tracing tools before running the suite.</p>
+          <code class="inline-command">clang · llvm · bpftool · libbpf-dev · linux-headers</code>
+          <p class="muted">pktgen kernel module; perf is optional but recommended.</p>
+        </article>
+        <article class="sub-card">
+          <h3>Results location</h3>
+          <p>Experiment output is stored with each experiment set.</p>
+          <code class="inline-command">experiments/set-a-ringbuf-vs-perf/results/</code>
+          <code class="inline-command">experiments/set-b-xdp-tc-fentry/results/</code>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-shell section-block" id="commands">
+      <div class="section-heading">
+        <p class="eyebrow">07 / OPTIONAL COMMANDS</p>
+        <h2>Run individual stages</h2>
+      </div>
+      <div class="command-grid">
+        <article class="command-card">
+          <div class="command-title"><span>Noise baseline · Steps 1–2</span><button class="copy-button" type="button" data-copy="gcc -O2 -o scripts/jitter_measure scripts/jitter_measure.c&#10;sudo ./scripts/01-isolate.sh&#10;sudo chrt -f 99 taskset -c 2 ./scripts/02-baseline-jitter.sh 30">Copy</button></div>
+          <pre><code>gcc -O2 -o scripts/jitter_measure scripts/jitter_measure.c
+sudo ./scripts/01-isolate.sh
+sudo chrt -f 99 taskset -c 2 ./scripts/02-baseline-jitter.sh 30</code></pre>
+        </article>
+        <article class="command-card">
+          <div class="command-title"><span>Experiment Set A</span><button class="copy-button" type="button" data-copy="cd experiments/set-a-ringbuf-vs-perf&#10;bpftool btf dump file /sys/kernel/btf/vmlinux format c > bpf/vmlinux.h&#10;make all&#10;sudo ./scripts/run_comparison.sh">Copy</button></div>
+          <pre><code>cd experiments/set-a-ringbuf-vs-perf
+bpftool btf dump file /sys/kernel/btf/vmlinux format c &gt; bpf/vmlinux.h
+make all
+sudo ./scripts/run_comparison.sh</code></pre>
+        </article>
+        <article class="command-card">
+          <div class="command-title"><span>Experiment Set B</span><button class="copy-button" type="button" data-copy="cd experiments/set-b-xdp-tc-fentry&#10;bpftool btf dump file /sys/kernel/btf/vmlinux format c > bpf/vmlinux.h&#10;chmod +x workload/setup_veth.sh workload/pktgen.sh scripts/run_comparison.sh&#10;make all&#10;sudo ./scripts/run_comparison.sh">Copy</button></div>
+          <pre><code>cd experiments/set-b-xdp-tc-fentry
+bpftool btf dump file /sys/kernel/btf/vmlinux format c &gt; bpf/vmlinux.h
+chmod +x workload/setup_veth.sh workload/pktgen.sh scripts/run_comparison.sh
+make all
+sudo ./scripts/run_comparison.sh</code></pre>
+        </article>
+      </div>
+      <div class="command-card">
+        <div class="command-title"><span>Generate paper tables</span><button class="copy-button" type="button" data-copy="python3 scripts/parse_results.py&#10;python3 scripts/parse_results.py --set a&#10;python3 scripts/parse_results.py --set b&#10;python3 scripts/parse_results.py --format latex > results_tables.tex">Copy</button></div>
+        <pre><code># Markdown tables (default)
+python3 scripts/parse_results.py
+
+# Only Set A or Set B
+python3 scripts/parse_results.py --set a
+python3 scripts/parse_results.py --set b
+
+# LaTeX tables
+python3 scripts/parse_results.py --format latex &gt; results_tables.tex</code></pre>
+      </div>
+    </section>
+
+    <section class="closing section-shell">
+      <p class="eyebrow">PROJECT NOTES</p>
+      <h2>Measure first.<br><span>Interpret carefully.</span></h2>
+      <p>Reproducible measurements begin with a controlled baseline and transparent system-state capture.</p>
+      <a class="button button-primary" href="https://github.com/pavitrakanetkar/ebpf-bench" target="_blank" rel="noopener noreferrer">Explore eBPF Bench on GitHub ↗</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div><a class="footer-brand" href="#top">eBPF<span>.</span></a><p>Research notes and benchmark artifact</p></div>
+    <p>Designed and maintained by <a href="https://elex07.github.io/" target="_blank" rel="noopener noreferrer">Pavitra Kanetkar</a></p>
+  </footer>
+
+  <script>
+    const menuButton = document.querySelector('.menu-toggle');
+    const navigation = document.querySelector('.site-nav');
+    menuButton.addEventListener('click', () => {
+      const isOpen = navigation.classList.toggle('is-open');
+      menuButton.setAttribute('aria-expanded', String(isOpen));
+    });
+    navigation.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navigation.classList.remove('is-open');
+        menuButton.setAttribute('aria-expanded', 'false');
+      });
+    });
+    document.querySelectorAll('.copy-button').forEach(button => {
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy.replaceAll('&#10;', '\n'));
+          const previous = button.textContent;
+          button.textContent = 'Copied';
+          setTimeout(() => button.textContent = previous, 1400);
+        } catch {
+          button.textContent = 'Copy unavailable';
+        }
+      });
+    });
+  </script>
+</body>
+</html>
